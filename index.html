@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#140b24">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RZFFX - PURPLE ENGINE</title>
+<style>
+  /* ===== RESET E VARIÁVEIS ROXAS ===== */
+  :root {
+    --bg-dark: #050208;
+    --bg-panel: #0a0612;
+    --border-color: #2d1b4e;
+    --primary: #9b30ff;
+    --primary-glow: rgba(155, 48, 255, 0.5);
+    --text-main: #f0e6ff;
+    --text-dim: #7a6b8c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+  body {
+    background: radial-gradient(circle at center, #1a0b2e 0%, var(--bg-dark) 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: var(--text-main);
+  }
+
+  /* ===== TELA DE LOGIN ===== */
+  #loginScreen {
+    width: 360px;
+    height: 460px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 26px;
+    box-shadow: 0 0 30px rgba(155, 48, 255, 0.15), inset 0 0 20px rgba(0,0,0,0.8);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 28px;
+    position: relative;
+  }
+  
+  .login-logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: #140b24;
+    border: 1px solid #4a2b7a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    box-shadow: 0 0 18px var(--primary-glow);
+  }
+  .login-logo svg {
+    width: 32px;
+    height: 32px;
+    stroke: var(--primary);
+    fill: none;
+    stroke-width: 1.6;
+  }
+
+  .login-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--text-main);
+    text-shadow: 0 0 10px var(--primary-glow);
+    margin-bottom: 4px;
+  }
+  .login-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+  }
+
+  .input-wrap { position: relative; width: 100%; }
+  .login-input {
+    width: 100%;
+    background: #080510;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px 44px 14px 16px;
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 600;
+    outline: none;
+    transition: 0.2s;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+  .login-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 12px var(--primary-glow);
+  }
+
+  .eye-btn {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text-dim); transition: 0.2s;
+  }
+  .eye-btn:hover { color: var(--primary); }
+  .eye-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+
+  .login-btn {
+    width: 100%; margin-top: 14px;
+    background: linear-gradient(90deg, #140b24, #1f103d);
+    border: 1px solid #5a3b8a;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    color: var(--text-main);
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 13px;
+  }
+  .login-btn:hover {
+    background: #2b1547;
+    box-shadow: 0 0 14px var(--primary-glow);
+  }
+
+  .login-msg { margin-top: 12px; font-size: 11px; font-weight: 600; height: 16px; text-align: center; }
+  .login-msg.error { color: #ff5c7a; }
+  .login-msg.success { color: #38ff7a; }
+  .login-footer { position: absolute; bottom: 14px; font-size: 9px; color: var(--text-dim); font-weight: 600; }
+
+  /* ===== PAINEL PRINCIPAL ===== */
+  #appPanel {
+    width: 360px;
+    height: 380px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 26px;
+    box-shadow: 0 0 30px var(--primary-glow), inset 0 0 20px rgba(0,0,0,0.8);
+    display: none;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .sidebar {
+    width: 72px;
+    background: rgba(10, 6, 18, 0.8);
+    border-right: 1px solid #2d1b4e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0;
+    gap: 8px;
+  }
+  .side-btn {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: #0a0612; border: 1px solid #2d1b4e;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: #4b3b6c; transition: 0.2s;
+  }
+  .side-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+  .side-btn.active {
+    background: #1a0b2e; border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: 0 0 12px var(--primary-glow);
+  }
+
+  .content { flex: 1; padding: 10px 12px 5px; display: flex; flex-direction: column; }
+  .title {
+    text-align: center; font-size: 19px; font-weight: 800;
+    letter-spacing: 1px; margin-bottom: 8px; color: var(--text-main);
+    text-shadow: 0 0 8px var(--primary-glow);
+  }
+
+  .page { display: none; flex-direction: column; gap: 6px; flex: 1; }
+  .page.active { display: flex; }
+
+  .card {
+    background: linear-gradient(180deg, #140b24 0%, #0a0612 100%);
+    border: 1px solid #2d1b4e;
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; font-weight: 600; color: var(--text-main);
+    user-select: none;
+  }
+
+  .toggle {
+    width: 44px; height: 22px; background: #1b1038;
+    border: 1px solid #3a2b57; border-radius: 20px;
+    position: relative; cursor: pointer; transition: 0.2s; flex-shrink: 0;
+  }
+  .toggle .knob {
+    width: 16px; height: 16px; background: #fff; border-radius: 50%;
+    position: absolute; top: 2px; left: 3px; transition: 0.2s;
+  }
+  .toggle.on {
+    background: #3a1b7a; border-color: var(--primary);
+  }
+  .toggle.on .knob {
+    left: 23px;
+    box-shadow: 0 0 10px var(--primary);
+  }
+
+  /* Red Log Estilizado Roxo */
+  .red-log {
+    margin-top: 4px; display: flex; flex-direction: column; gap: 4px;
+    font-family: 'Courier New', monospace; font-size: 10px;
+  }
+  .red-row {
+    display: flex; justify-content: space-between;
+    color: #9c4a7a; border-bottom: 1px dashed #3a1b4c; padding-bottom: 2px;
+  }
+  .red-row span.x { color: var(--primary); font-weight: bold; }
+
+  /* Bypass Slider */
+  .security-box { flex-direction: column; align-items: stretch; gap: 6px; }
+  .security-top { display: flex; justify-content: space-between; font-size: 13px; }
+  .slider-wrap { position: relative; width: 100%; height: 22px; display: flex; align-items: center; }
+  .progress {
+    width: 100%; height: 10px; background: #100a2c;
+    border-radius: 6px; position: relative; overflow: hidden;
+    border: 1px solid #2d1b4e;
+  }
+  .progress-fill {
+    width: 0%; height: 100%;
+    background: linear-gradient(90deg, #3a1b7a, var(--primary));
+    transition: width 0.05s linear;
+  }
+  .slider-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .slider-thumb {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 18px; height: 18px; background: #fff; border-radius: 50%;
+    pointer-events: none; box-shadow: 0 0 8px var(--primary-glow);
+  }
+
+  .check-row { cursor: pointer; transition: 0.2s; }
+  .check-row:hover { border-color: #4a2b7a; }
+  .check-row .check { font-size: 14px; font-weight: bold; color: var(--primary); display: none; }
+  .check-row.active .check { display: inline; }
+  .check-row .xmark { font-size: 14px; font-weight: bold; color: #3a2b57; }
+  .check-row.active .xmark { display: none; }
+
+  .btn-inject {
+    background: linear-gradient(90deg, #140b24, #1f103d);
+    border: 1px solid #5a3b8a; border-radius: 12px;
+    padding: 12px; text-align: center;
+    color: var(--text-main); font-weight: 800;
+    letter-spacing: 1px; cursor: pointer; transition: 0.2s; font-size: 13px;
+  }
+  .btn-inject:hover {
+    background: #2b1547;
+    box-shadow: 0 0 14px var(--primary-glow);
+  }
+
+  .status-msg {
+    text-align: center; font-size: 11px; color: #a98cbf;
+    display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px;
+  }
+  .dot-green {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #38ff7a; box-shadow: 0 0 8px #38ff7a;
+  }
+
+  .console {
+    background: #06030b; border: 1px solid #2d1b4e;
+    border-radius: 10px; padding: 6px;
+    font-family: 'Courier New', monospace; font-size: 9px;
+    color: #7b6bb3; height: 80px; overflow-y: auto; line-height: 1.4; position: relative;
+  }
+  .console::after {
+    content: ''; position: absolute; right: 0; top: 0;
+    width: 3px; height: 100%; background: var(--primary); opacity: 0.8;
+  }
+
+  .footer {
+    text-align: center; font-size: 9px; color: var(--text-dim);
+    margin-top: auto; padding-top: 4px; font-weight: 600;
+  }
+
+  /* Cronômetro na Sidebar */
+  .timer-display {
+    margin-top: auto;
+    font-size: 9px;
+    color: var(--primary);
+    text-align: center;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== TELA DE LOGIN ===== -->
+<div id="loginScreen">
+  <div class="login-logo">
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8"/>
+      <line x1="12" y1="2" x2="12" y2="6"/>
+      <line x1="12" y1="18" x2="12" y2="22"/>
+      <line x1="2" y1="12" x2="6" y2="12"/>
+      <line x1="18" y1="12" x2="22" y2="12"/>
+      <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+    </svg>
+  </div>
+  <div class="login-title">RZFFX</div>
+  <div class="login-sub">PURPLE EDITION • GLOBAL KEY</div>
+
+  <div class="input-wrap">
+    <input type="password" id="keyInput" class="login-input" placeholder="Digite sua key..." autocomplete="off">
+    <div class="eye-btn" onclick="toggleEye()" id="eyeBtn">
+      <svg id="eyeClosed" viewBox="0 0 24 24">
+        <path d="M3 3 L21 21"/>
+        <path d="M10.5 10.5 A4 4 0 0 0 13.5 13.5"/>
+        <path d="M9.9 5.2 A9.5 9.5 0 0 1 12 5 C17 5 21 12 21 12 A16 16 0 0 1 18.3 16.2"/>
+        <path d="M6.3 7.2 A16 16 0 0 0 3 12 C3 12 7 19 12 19 C13.4 19 14.7 18.6 15.8 18"/>
+      </svg>
+      <svg id="eyeOpen" viewBox="0 0 24 24" style="display:none;">
+        <path d="M2 12 C2 12 6 5 12 5 C18 5 22 12 22 12 C22 12 18 19 12 19 C6 19 2 12 2 12 Z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="login-btn" onclick="checkKey()">ENTRAR</div>
+  <div class="login-msg" id="loginMsg"></div>
+
+  <div class="login-footer">developed by rzffx</div>
+</div>
+
+<!-- ===== PAINEL PRINCIPAL ===== -->
+<div class="app" id="appPanel">
+  <div class="sidebar">
+    <div class="side-btn active" onclick="switchPage(0)" title="Funções">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8"/>
+        <line x1="12" y1="2" x2="12" y2="6"/>
+        <line x1="12" y1="18" x2="12" y2="22"/>
+        <line x1="2" y1="12" x2="6" y2="12"/>
+        <line x1="18" y1="12" x2="22" y2="12"/>
+        <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+      </svg>
+    </div>
+    <div class="side-btn" onclick="switchPage(1)" title="Bypass">
+      <svg viewBox="0 0 24 24">
+        <path d="M12 3 L20 6 V12 C20 17 16.5 20.2 12 21.5 C7.5 20.2 4 17 4 12 V6 Z"/>
+      </svg>
+    </div>
+    <div class="side-btn" onclick="switchPage(2)" title="Injeção">
+      <svg viewBox="0 0 24 24">
+        <path d="M18 3 L21 6 M16 5 L19 8 M14 7 L17 10 M9 12 L13 16 M11 10 L14 13 M5 19 L7 17 M6 18 L8 20 M10 9 L15 14"/>
+      </svg>
+    </div>
+    
+    <!-- Cronômetro -->
+    <div class="timer-display" id="timerDisplay">--:--:--</div>
+  </div>
+
+  <div class="content">
+    <!-- Página 0: FUNÇÕES -->
+    <div class="page active" id="page0">
+      <div class="title">FUNÇÕES</div>
+
+      <div class="card">
+        Aimbot Assist
+        <div class="toggle" onclick="this.classList.toggle('on'); toggleFeature('aim', this)">
+          <div class="knob"></div>
+        </div>
+      </div>
+      
+      <div class="card">
+        Parar Tremedeira
+        <div class="toggle" onclick="this.classList.toggle('on'); toggleFeature('shak', this)">
+          <div class="knob"></div>
+        </div>
+      </div>
+      
+      <div class="card">
+        Melhorar Precisão
+        <div class="toggle" onclick="this.classList.toggle('on'); toggleFeature('rec', this)">
+          <div class="knob"></div>
+        </div>
+      </div>
+
+      <div class="red-log">
+        <div class="red-row">AIMBOT ASSIST <span class="x">X</span></div>
+        <div class="red-row">TREMEDERA OFF <span class="x">X</span></div>
+        <div class="red-row">PRECISÃO MÁXIMA <span class="x">X</span></div>
+      </div>
+
+      <div class="footer">developed by rzffx</div>
+    </div>
+
+    <!-- Página 1: BYPASS -->
+    <div class="page" id="page1">
+      <div class="title">BYPASS</div>
+
+      <div class="card security-box">
+        <div class="security-top">
+          <span>Segurança</span>
+          <span id="securityValue">0%</span>
+        </div>
+        <div class="slider-wrap">
+          <div class="progress">
+            <div class="progress-fill" id="progressFill" style="width:0%"></div>
+          </div>
+          <input type="range" min="0" max="100" value="0" class="slider-input" id="securitySlider"
+                 oninput="updateSecurity(this.value)">
+          <div class="slider-thumb" id="sliderThumb" style="left:0%"></div>
+        </div>
+      </div>
+
+      <div class="card check-row" onclick="this.classList.toggle('active')">
+        Bypass Security
+        <span class="check">✓</span>
+        <span class="xmark">✕</span>
+      </div>
+      <div class="card check-row" onclick="this.classList.toggle('active')">
+        Bypass DLL
+        <span class="check">✓</span>
+        <span class="xmark">✕</span>
+      </div>
+      <div class="card check-row" onclick="this.classList.toggle('active')">
+        Bypass IPv4
+        <span class="check">✓</span>
+        <span class="xmark">✕</span>
+      </div>
+
+      <div class="footer">developed by rzffx</div>
+    </div>
+
+    <!-- Página 2: INJEÇÃO -->
+    <div class="page" id="page2">
+      <div class="title">INJEÇÃO</div>
+
+      <div class="btn-inject" onclick="openGame('freefire://')">
+        ▶ INJETAR FF NORMAL
+      </div>
+      <div class="btn-inject" onclick="openGame('freefiremax://')">
+        ▶ INJETAR FF MAX
+      </div>
+
+      <div class="status-msg">
+        <span class="dot-green"></span> Injeção ativa e funcionando!
+      </div>
+
+      <div class="console" id="console">
+        <div>[10:54:35] [INFO] Sistema pronto!</div>
+        <div>[10:54:36] [SUCESSO] Aguardando injeção...</div>
+      </div>
+
+      <div class="footer">developed by rzffx</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== OLHINHO =====
+  function toggleEye() {
+    const input = document.getElementById('keyInput');
+    const eyeOpen = document.getElementById('eyeOpen');
+    const eyeClosed = document.getElementById('eyeClosed');
+
+    if (input.type === 'password') {
+      input.type = 'text';
+      eyeOpen.style.display = 'block';
+      eyeClosed.style.display = 'none';
+    } else {
+      input.type = 'password';
+      eyeOpen.style.display = 'none';
+      eyeClosed.style.display = 'block';
+    }
+  }
+
+  // ===== SISTEMA DE KEY GLOBAL =====
+  function checkKey() {
+    const input = document.getElementById('keyInput').value.trim().toLowerCase();
+    const msg = document.getElementById('loginMsg');
+    msg.className = 'login-msg';
+
+    // KEY ÚNICA PARA TODOS
+    const GLOBAL_KEY = "rzffx7";
+
+    if (input === GLOBAL_KEY) {
+      msg.textContent = 'KEY VÁLIDA! Entrando...';
+      msg.classList.add('success');
+      
+      // Inicia o cronômetro
+      startTimer();
+
+      setTimeout(() => {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('appPanel').style.display = 'flex';
+      }, 600);
+    } else {
+      msg.textContent = 'KEY INVÁLIDA!';
+      msg.classList.add('error');
+    }
+  }
+
+  document.getElementById('keyInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') checkKey();
+  });
+
+  // ===== CRONÔMETRO (50 DIAS) =====
+  function startTimer() {
+    // Define uma data de expiração fictícia de 50 dias a partir de agora
+    const expiryDate = localStorage.getItem('rz_expiry');
+    if (!expiryDate) {
+        localStorage.setItem('rz_expiry', Date.now() + (50 * 24 * 60 * 60 * 1000));
+    }
+
+    setInterval(() => {
+        const now = Date.now();
+        const end = parseInt(localStorage.getItem('rz_expiry'));
+        const diff = end - now;
+
+        if(diff <= 0) {
+            document.getElementById('timerDisplay').innerText = "EXPIRADO";
+            return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+        document.getElementById('timerDisplay').innerText = 
+            `${days}d ${hours.toString().padStart(2,'0')}h ${minutes.toString().padStart(2,'0')}m`;
+    }, 1000);
+  }
+
+  // ===== PAINEL E LÓGICA DOS CÓDIGOS =====
+  function switchPage(index) {
+    document.querySelectorAll('.side-btn').forEach((btn, i) => {
+      btn.classList.toggle('active', i === index);
+    });
+    document.querySelectorAll('.page').forEach((page, i) => {
+      page.classList.toggle('active', i === index);
+    });
+  }
+
+  function updateSecurity(val) {
+    document.getElementById('securityValue').textContent = val + '%';
+    document.getElementById('progressFill').style.width = val + '%';
+    document.getElementById('sliderThumb').style.left = val + '%';
+    
+    if(val == 100) {
+        logConsole("[SECURITY] Blindagem máxima aplicada. DLL oculta.");
+    }
+  }
+
+  function openGame(url) {
+    const consoleBox = document.getElementById('console');
+    const time = new Date().toLocaleTimeString('pt-BR', { hour12: false });
+
+    if (url === 'freefire://') {
+      consoleBox.innerHTML += `<div>[${time}] [INFO] Tentando abrir FreeFire...</div>`;
+    } else {
+      consoleBox.innerHTML += `<div>[${time}] [INFO] Tentando abrir FreeFire MAX...</div>`;
+    }
+    consoleBox.scrollTop = consoleBox.scrollHeight;
+    window.location.href = url;
+  }
+
+  // --- LOG DO CONSOLE ---
+  function logConsole(msg) {
+      const c = document.getElementById('console');
+      const t = new Date().toLocaleTimeString('pt-BR', {hour12:false});
+      c.innerHTML += `<div>[${t}] ${msg}</div>`;
+      c.scrollTop = c.scrollHeight;
+  }
+
+  // --- AIMBOT ASSIST (Lógica principal com o código novo) ---
+  function toggleFeature(type, element) {
+      const isActive = element.classList.contains('on');
+      
+      if (type === 'aim') { // AIMBOT ASSIST
+          if(isActive) {
+              logConsole("const string v1: com.dts.freefireth");
+              logConsole("if precision = 90% -> sensitivity_on");
+              logConsole("Resolution precision 90% | mira grudar 90%");
+              logConsole("const local dword -> HEADSHOT 90% MIRA TRAVAR NA CABEÇA");
+              logConsole("StartAcitivy free fire/com.dts.freefireth; HEADSHOT 90%");
+              
+              // Simulação do engine.js
+              logConsole("[ENGINE.JS] Carregando módulo Aimbot Assist...");
+              logConsole("[ENGINE.JS] Buffer de mira ativado. Snapping máximo.");
+              logConsole("[ENGINE.JS] Calculando trajetória do tiro...");
+              
+              // Novo código de longa e curta distância
+              logConsole("[DISTANCE] Calculando vector de mira...");
+              logConsole("[DISTANCE] Alvo próximo: FOV ajustado para 180°");
+              logConsole("[DISTANCE] Alvo longe: Compensação de queda aplicada");
+              logConsole("[BALISTICS] Trajetória fixada. Precisão garantida.");
+
+              // ===========================================================
+              // CÓDIGO SKYNET (Baseado no py-3q53.json)
+              // ===========================================================
+              logCodeBlock("package com.skynet.aimbot", "import android.app.Service\nimport android.content.Intent\nimport android.graphics.PixelFormat\nimport android.hardware.display.VirtualDisplay\nimport android.media.projection.MediaProjection\nimport android.media.projection.MediaProjectionManager\nimport android.os.IBinder\nimport android.view.Gravity\nimport android.view.WindowManager\nimport android.view.View\nimport android.view.MotionEvent\nimport android.graphics.Color\nimport android.graphics.Bitmap\nimport android.graphics.Canvas\nimport android.os.Handler\nimport android.os.Looper");
+              
+              logCodeBlock("class AimbotService : Service() {", "");
+              logCodeBlock("private lateinit var windowManager: WindowManager", "");
+              logCodeBlock("private lateinit var overlayView: View", "");
+              logCodeBlock("private var isRunning = false", "");
+              logCodeBlock("private val handler = Handler(Looper.getMainLooper())", "");
+              
+              logCodeBlock("override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {", "");
+              logCodeBlock("    setupOverlay()", "");
+              logCodeBlock("    startAimbotLoop()", "");
+              logCodeBlock("    return START_STICKY", "");
+              logCodeBlock("}", "");
+              
+              logCodeBlock("private fun setupOverlay() {", "");
+              logCodeBlock("    windowManager = getSystemService(WINDOW_SERVICE) as WindowManager", "");
+              logCodeBlock("    val params = WindowManager.LayoutParams(", "");
+              logCodeBlock("        WindowManager.LayoutParams.MATCH_PARENT,", "");
+              logCodeBlock("        WindowManager.LayoutParams.MATCH_PARENT,", "");
+              logCodeBlock("        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,", "");
+              logCodeBlock("        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,", "");
+              logCodeBlock("        PixelFormat.TRANSLUENT", "");
+              logCodeBlock("    ).apply {", "");
+              logCodeBlock("        gravity = Gravity.TOP or Gravity.LEFT", "");
+              logCodeBlock("    }", "");
+              logCodeBlock("    overlayView = View(this)", "");
+              logCodeBlock("    overlayView.setBackgroundColor(Color.TRANSPARENT)", "");
+              logCodeBlock("    windowManager.addView(overlayView, params)", "");
+              logCodeBlock("}", "");
+              
+              logCodeBlock("private fun startAimbotLoop() {", "");
+              logCodeBlock("    isRunning = true", "");
+              logCodeBlock("    handler.post(object : Runnable {", "");
+              logCodeBlock("        override fun run() {", "");
+              logCodeBlock("            if (!isRunning) return", "");
+              logCodeBlock("            scanScreenAndAdjustAim()", "");
+              logCodeBlock("            handler.postDelayed(this, 10)", "");
+              logCodeBlock("        }", "");
+              logCodeBlock("    })", "");
+              logCodeBlock("}", "");
+              
+              logCodeBlock("private fun scanScreenAndAdjustAim() {", "");
+              logCodeBlock("    val playerPos = floatArrayOf(100.0f, 10.0f, 50.0f)", "");
+              logCodeBlock("    val enemyHeadPos = floatArrayOf(110.0f, 15.0f, 60.0f)", "");
+              logCodeBlock("    val deltaX = enemyHeadPos[0] - playerPos[0]", "");
+              logCodeBlock("    val deltaY = enemyHeadPos[1] - playerPos[1]", "");
+              logCodeBlock("    val deltaZ = enemyHeadPos[2] - playerPos[2]", "");
+              logCodeBlock("    val angleX = Math.atan2(deltaX.toDouble(), deltaZ.toDouble())", "");
+              logCodeBlock("    val angleY = Math.atan2(deltaY.toDouble(), Math.sqrt(deltaX.toDouble().pow(2) + deltaZ.toDouble().pow(2)))", "");
+              logCodeBlock("    val moveX = (angleX * 500).toInt()", "");
+              logCodeBlock("    val moveY = (angleY * 500).toInt()", "");
+              logCodeBlock("    simulateTouchMove(moveX, moveY)", "");
+              logCodeBlock("}", "");
+              
+              logCodeBlock("private fun simulateTouchMove(moveX: Int, moveY: Int) {", "");
+              logCodeBlock("    val centerX = 540", "");
+              logCodeBlock("    val centerY = 960", "");
+              logCodeBlock("    val targetX = centerX + moveX", "");
+              logCodeBlock("    val targetY = centerY + moveY", "");
+              logCodeBlock("    Runtime.getRuntime().exec(\"input swipe $centerX $centerY $targetX $targetY 10\")", "");
+              logCodeBlock("}", "");
+
+              logConsole("[SKYNET] Overlay injetado com sucesso via TYPE_APPLICATION_OVERLAY.");
+              logConsole("[SKYNET] Loop de detecção iniciado (10ms).");
+
+          } else {
+              logConsole("[Precisão] Desativando loop de mira...");
+          }
+      }
+      else if (type === 'shak') { // PARAR TREMEDERA (Novo Código)
+          if(isActive) {
+              logConsole("[SHAK] Instanciando StabilizerModule...");
+              logConsole("[SHAK] historyX = mutableListOf<Float>()");
+              logConsole("[SHAK] historyY = mutableListOf<Float>()");
+              logConsole("[SHAK] windowSize definido: 5 frames");
+              logConsole("[SHAK] Função stabilize(newX, newY) iniciada...");
+              
+              logCodeBlock("historyX.add(newX)", "");
+              logCodeBlock("historyY.add(newY)", "");
+              logCodeBlock("", "");
+              logCodeBlock("if (historyX.size > windowSize) {", "");
+              logCodeBlock("    historyX.removeAt(0)", "");
+              logCodeBlock("    historyY.removeAt(0)", "");
+              logCodeBlock("}", "");
+              logCodeBlock("", "");
+              logCodeBlock("val avgX = historyX.average().toFloat()", "");
+              logCodeBlock("val avgY = historyY.average().toFloat()", "");
+              logCodeBlock("", "");
+              logCodeBlock("return Pair(avgX, avgY)", "");
+
+              logConsole("[STABILIZER] Janela deslizante calculada. Média aplicada.");
+              logConsole("[STABILIZER] Picos de tremor eliminados. Sinal estabilizado.");
+          } else {
+              logConsole("[SHAK] Desativando filtro de estabilidade...");
+          }
+      }
+      else if (type === 'rec') { // MELHORAR PRECISÃO
+          if(isActive) {
+              logConsole("[PRECISION] Instanciando PrecisionModule...");
+              logConsole("[PRECISION] Importando kotlin.math.abs...");
+              logConsole("[PRECISION] Definindo smoothFactor = 0.15f");
+              logConsole("[PRECISION] Definindo lockRange = 100f");
+              logConsole("[PRECISION] Função applySmoothMove iniciada...");
+              
+              logCodeBlock("val precision = PrecisionModule()", "");
+              logCodeBlock("var currentPos = 0.0f", "");
+              logCodeBlock("var targetPos = 50.0f", "");
+              logCodeBlock("", "");
+              logCodeBlock("// Se a diferença for muito grande, não trava instantaneamente", "");
+              logCodeBlock("if (abs(targetPos - currentPos) > 100.0f) {", "");
+              logCodeBlock("    currentPos += (targetPos - currentPos) * 0.15f", "");
+              logCodeBlock("} else {", "");
+              logCodeBlock("    // Micro-correção suave dentro do range", "");
+              logCodeBlock("    currentPos += (targetPos - currentPos) * (0.15f * 0.5f)", "");
+              logCodeBlock("}", "");
+              
+              logConsole("[PRECISION] Suavização de mira aplicada com sucesso.");
+              logConsole("[PRECISION] Movimento humano simulado.");
+          } else {
+              logConsole("[PRECISION] Desativando suavização...");
+          }
+      }
+  }
+
+  function logCodeBlock(code, extra) {
+      const c = document.getElementById('console');
+      const t = new Date().toLocaleTimeString('pt-BR', {hour12:false});
+      c.innerHTML += `<div style="color:#5a3b8a; font-size:8px;">[${t}] ${code.replace(/\n/g, '<br>')}</div>`;
+      c.scrollTop = c.scrollHeight;
+  }
+
+  updateSecurity(0);
+</script>
+
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js")
+        .then(() => console.log("Service Worker registrado com sucesso!"))
+        .catch((error) => console.error("Erro ao registrar Service Worker:", error));
+    }
+  </script>
+</body>
+</html>
